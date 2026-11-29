@@ -851,16 +851,24 @@ def test_frontend_delegation_state_sync_and_hygiene():
 
     index_html = open(os.path.join(root, "static", "index.html"), encoding="utf-8").read()
     exam_html = open(os.path.join(root, "static", "exam.html"), encoding="utf-8").read()
-    app_js = open(os.path.join(root, "static", "app.js"), encoding="utf-8").read()
+    js_modules = ["core.js", "admin.js", "library.js", "cart.js", "exams.js"]
+    frontend_sources = {
+        mod: open(os.path.join(root, "static", "js", mod), encoding="utf-8").read()
+        for mod in js_modules
+    }
+    frontend_sources["app.js"] = open(os.path.join(root, "static", "app.js"), encoding="utf-8").read()
+    app_js = "\n".join(frontend_sources.values())
     exam_js = open(os.path.join(root, "static", "exam.js"), encoding="utf-8").read()
 
-    assert "/static/app.js?v=3.8.0" in index_html
+    for mod in js_modules:
+        assert f"/static/js/{mod}?v=3.9.0" in index_html, f"Missing versioned script tag for {mod}"
+    assert "/static/app.js?v=3.9.0" in index_html
     assert "/static/style.css?v=3.7.3" in index_html
     assert "/static/exam.js?v=3.7.3" in exam_html
     assert "/static/style.css?v=3.7.3" in exam_html
     assert 'id="entry-institute-name"' in exam_html
 
-    # No string-interpolated inline onclick handlers remain
+    # No string-interpolated inline onclick handlers remain across admin or exam UI
     forbidden_patterns = [
         r'onclick="openExamQrModal\(',
         r'onclick="copyExamLink\(',
@@ -869,9 +877,13 @@ def test_frontend_delegation_state_sync_and_hygiene():
         r'onclick="appendQuestionFeedback\(',
         r'onclick="openPhotoZoomModal\(',
         r'onclick="openStudentPhotoZoom\(',
+        r'onclick="toggleCartQuestion\(',
+        r'onclick="editQuestion\(',
+        r'onclick="deleteQuestion\(',
     ]
     for pat in forbidden_patterns:
-        assert not re.search(pat, app_js), f"Found unsafe inline onclick matching {pat} in app.js"
+        for fname, src in frontend_sources.items():
+            assert not re.search(pat, src), f"Found unsafe inline onclick matching {pat} in {fname}"
         assert not re.search(pat, exam_js), f"Found unsafe inline onclick matching {pat} in exam.js"
 
     # openExamSetupModal must not keep stale instructions via `if (!instructionsInput.value.trim())`
@@ -883,6 +895,7 @@ def test_frontend_delegation_state_sync_and_hygiene():
 
     js_probe = r"""
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
@@ -1000,9 +1013,13 @@ sandbox.window.document = sandbox.document;
 sandbox.globalThis = sandbox;
 
 vm.createContext(sandbox);
+const jsDir = path.join(path.dirname(process.argv[1]), 'js');
+for (const modName of ['core.js', 'admin.js', 'library.js', 'cart.js', 'exams.js']) {
+    vm.runInContext(fs.readFileSync(path.join(jsDir, modName), 'utf8'), sandbox, { filename: modName });
+}
 const appCode = fs.readFileSync(process.argv[1], 'utf8');
-vm.runInContext(appCode, sandbox);
-// Fire DOMContentLoaded so setupEventListeners registers userMgmtTableBody handler
+vm.runInContext(appCode, sandbox, { filename: 'app.js' });
+// Fire DOMContentLoaded so setupEventListeners registers userMgmtTableBody & questionsContainer handlers
 (docListeners['DOMContentLoaded'] || []).forEach(fn => fn());
 
 // 4. Test student exam.js compatibility with institute_name, class_level, section_title & safe photo zoom
@@ -1236,17 +1253,29 @@ vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), examSandbox);
         });
         confirm = () => true;
     `, sandbox);
-    assert(getEl('questions-container').innerHTML.includes('toggleCartQuestion(10)'), 'initial render check');
+    const qHtmlInit = getEl('questions-container').innerHTML;
+    assert(qHtmlInit.includes('data-q-action="toggle-cart" data-q-id="10"'), 'initial render check must use delegated data-q-action');
+    assert(!qHtmlInit.includes('toggleCartQuestion(10)'), 'initial render check must not emit inline toggleCartQuestion onclick');
     await vm.runInContext(`cloneExamToCart(55)`, sandbox);
     assert.strictEqual(vm.runInContext(`state.expandedCartItems.size`, sandbox), 0, 'cloneExamToCart must clear expandedCartItems');
     assert(getEl('pagination-info').textContent.includes('of 2 questions'), 'cloneExamToCart must preserve filtered totalQuestions');
     const qHtml = getEl('questions-container').innerHTML;
-    const idx20 = qHtml.indexOf('toggleCartQuestion(20)');
+    const idx20 = qHtml.indexOf('data-q-action="toggle-cart" data-q-id="20"');
+    assert(idx20 !== -1, 'Expected toggle-cart button for #20');
     const btn20End = qHtml.indexOf('</button>', idx20);
     assert(qHtml.slice(idx20, btn20End).includes('In Cart'), 'Cloned question #20 card must flip to In Cart');
-    const idx10 = qHtml.indexOf('toggleCartQuestion(10)');
+    const idx10 = qHtml.indexOf('data-q-action="toggle-cart" data-q-id="10"');
+    assert(idx10 !== -1, 'Expected toggle-cart button for #10');
     const btn10End = qHtml.indexOf('</button>', idx10);
     assert(qHtml.slice(idx10, btn10End).includes('Add to Cart'), 'Replaced question #10 card must revert to Add to Cart');
+
+    // Verify delegated click on questions-container toggles cart item cleanly
+    const toggle10Btn = { dataset: { qAction: 'toggle-cart', qId: '10' } };
+    getEl('questions-container').dispatchEvent({
+        type: 'click',
+        target: { closest: (sel) => sel.includes('data-q-action') ? toggle10Btn : null }
+    });
+    assert.strictEqual(vm.runInContext(`state.cart.some(c => c.id === 10)`, sandbox), true, 'Delegated click on toggle-cart #10 must add #10 to cart');
 
     // 4. Verify exam.js entry screen, section rendering, photo retake value clearing, and scorecard zoom delegation
     await new Promise(r => setTimeout(r, 20));
