@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Squire Way</string>
+    <string name="app_subtitle">Question Bank</string>
+    <string name="institute_default">The Squire\'s Way</string>
+    <string name="nav_bank">Library</string>
+    <string name="nav_cart">Paper Cart</string>
+    <string name="nav_exams">Exams</string>
+    <string name="nav_studio">Studio</string>
+    <string name="cd_brand_crest">Squire Way Crest</string>
+    <string name="cd_add_question">Add new question</string>
+    <string name="cd_upload_document">Upload Word or text document</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_move_up">Move item up</string>
+    <string name="cd_move_down">Move item down</string>
+    <string name="cd_remove_item">Remove item</string>
+    <string name="cd_back">Navigate back</string>
+</resources>
