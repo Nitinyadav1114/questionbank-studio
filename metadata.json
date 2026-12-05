@@ -1,6 +1,0 @@
-{
-  "name": "Squire Way",
-  "description": "Question Bank Studio & Digital Exam Manager for extracting, deduplicating, curating, and compiling print-ready question papers and graded digital exams.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

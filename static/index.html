@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squire Way - Question Bank</title>
+    <!-- Favicon & Touch Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon.png?v=3.1.0">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico?v=3.1.0">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3.1.0">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdf2f4',
+                            100: '#fce7eb',
+                            200: '#f8d0d8',
+                            300: '#f1a8b6',
+                            400: '#e46e85',
+                            500: '#a32034',
+                            600: '#801828', // Squire Way Crest Maroon
+                            700: '#681320',
+                            800: '#520f1a',
+                            900: '#3d0b13',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Zero-FOUC Theme Pre-flight -->
+    <script>
+        (function() {
+            try {
+                const theme = localStorage.getItem('qb_theme') || 'system';
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (theme === 'dark' || (theme === 'system' && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=3.7.3">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-['Inter',sans-serif] transition-colors duration-150">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white dark:bg-slate-900/95 dark:backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-xs transition-colors duration-150">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo & Title -->
+            <div class="flex items-center space-x-2 sm:space-x-3 shrink-0 min-w-0">
+                <img src="/static/img/logo-icon.png?v=3.1.1" alt="Squire Way Crest" class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 select-none drop-shadow-xs" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight tracking-tight">Squire Way</h1>
+                    <p class="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Question Bank</p>
+                </div>
+            </div>
+
+            <!-- View Navigation Tabs: Question Bank vs Exams Studio -->
+            <nav class="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                <button id="nav-tab-bank" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-brand-700 dark:text-brand-300 bg-white dark:bg-slate-700 shadow-xs flex items-center space-x-1.5 cursor-pointer">
+                    <span>📚</span>
+                    <span class="hidden sm:inline">Question Bank</span>
+                </button>
+                <button id="nav-tab-exams" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1.5 cursor-pointer">
+                    <span>📝</span>
+                    <span>Exams</span>
+                    <span id="nav-exams-badge" class="hidden px-1.5 py-0.2 bg-amber-500 text-white text-[10px] font-extrabold rounded-full"></span>
+                </button>
+            </nav>
+
+            <!-- Navbar Actions: Cart Pill & User Profile Pill (Circular on mobile, Pill on desktop) -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Cart Button -->
+                <button id="open-cart-btn" class="relative inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:space-x-2 bg-brand-600 hover:bg-brand-700 text-white p-0 sm:px-4 sm:py-2 rounded-full sm:rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-brand-500/20 active:scale-95 cursor-pointer touch-manipulation" title="View Question Paper Cart">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span class="hidden sm:inline">Question Cart</span>
+                    <span id="cart-badge" class="absolute -top-1 -right-1 sm:static sm:top-auto sm:right-auto min-w-[20px] h-[20px] sm:min-w-0 sm:h-auto px-1 sm:px-2 py-0 sm:py-0.5 bg-rose-500 sm:bg-white text-white sm:text-brand-700 font-extrabold text-[10px] sm:text-xs rounded-full flex items-center justify-center shadow-xs border-2 border-white sm:border-0">0</span>
+                </button>
+
+                <!-- User Profile Pill & Dropdown -->
+                <div id="user-profile-container" class="relative">
+                    <button id="user-profile-btn" class="flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:space-x-2 p-0 sm:px-3 sm:py-2 rounded-full sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-all text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs cursor-pointer touch-manipulation" title="Account options">
+                        <span id="user-avatar" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center text-xs font-bold shrink-0 pointer-events-none select-none">A</span>
+                        <span id="user-display-name" class="hidden sm:inline max-w-[100px] truncate pointer-events-none text-slate-700 dark:text-slate-200">Admin</span>
+                        <span id="user-role-badge" class="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-bold uppercase tracking-wider pointer-events-none">Admin</span>
+                        <svg class="hidden sm:block w-3.5 h-3.5 text-slate-400 pointer-events-none shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-60 bg-white dark:bg-slate-800 rounded-2xl shadow-xl dark:shadow-2xl border border-slate-100 dark:border-slate-700/80 py-1.5 z-50 text-xs animate-in fade-in zoom-in duration-150">
+                        <div class="px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/40 rounded-t-2xl">
+                            <p class="font-bold text-slate-800 dark:text-slate-100 truncate text-sm" id="dropdown-username">admin</p>
+                            <p class="text-[11px] text-slate-400 dark:text-slate-400 capitalize" id="dropdown-role">Administrator</p>
+                        </div>
+                        <div class="py-1">
+                            <button id="btn-open-manage-users" class="admin-only w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center space-x-2 font-medium cursor-pointer transition-colors">
+                                <span class="text-sm">👥</span>
+                                <span>Manage Users</span>
+                            </button>
+                            <button id="btn-open-audit-log" class="admin-only w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center space-x-2 font-medium cursor-pointer transition-colors">
+                                <span class="text-sm">📜</span>
+                                <span>Audit & Activity Log</span>
+                            </button>
+                            <button id="btn-open-change-password" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center space-x-2 font-medium cursor-pointer transition-colors">
+                                <span class="text-sm">🔑</span>
+                                <span>Change Password</span>
+                            </button>
+                        </div>
+                        <!-- Appearance / Theme Selector -->
+                        <div class="border-t border-slate-100 dark:border-slate-700/80 my-1"></div>
+                        <div class="px-3.5 py-1.5">
+                            <div class="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                <span>Theme</span>
+                                <span id="theme-active-label" class="text-[10px] text-brand-600 dark:text-brand-400 font-semibold capitalize">System</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl">
+                                <button id="theme-btn-light" type="button" class="theme-choice-btn flex items-center justify-center space-x-1 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white" title="Light Theme">
+                                    <span>☀️</span>
+                                    <span class="text-[11px]">Light</span>
+                                </button>
+                                <button id="theme-btn-dark" type="button" class="theme-choice-btn flex items-center justify-center space-x-1 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white" title="Dark Theme">
+                                    <span>🌙</span>
+                                    <span class="text-[11px]">Dark</span>
+                                </button>
+                                <button id="theme-btn-system" type="button" class="theme-choice-btn flex items-center justify-center space-x-1 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white" title="Match System OS">
+                                    <span>💻</span>
+                                    <span class="text-[11px]">Auto</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="admin-only border-t border-slate-100 dark:border-slate-700/80 my-1"></div>
+                        <div class="admin-only py-1">
+                            <div class="px-3.5 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">Database & Disaster Recovery</div>
+                            <button id="btn-open-curate-menu" class="w-full text-left px-3.5 py-2 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-700 dark:text-amber-300 flex items-center space-x-2 font-semibold cursor-pointer transition-colors" title="Run automated metadata cleanup, deduplication & backup">
+                                <span class="text-sm">✨</span>
+                                <span>Smart Curate Library</span>
+                            </button>
+                            <button id="btn-full-system-backup" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-brand-700 dark:text-brand-300 flex items-center space-x-2 font-semibold cursor-pointer transition-colors" title="Export complete system backup (questions, exams, submissions) for disaster recovery">
+                                <span class="text-sm">💾</span>
+                                <span>Complete System Backup</span>
+                            </button>
+                            <button id="btn-backup-library" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center space-x-2 font-medium cursor-pointer transition-colors" title="Export questions library only as a JSON backup">
+                                <span class="text-sm">📥</span>
+                                <span>Backup Questions Library</span>
+                            </button>
+                            <button id="btn-restore-library" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center space-x-2 font-medium cursor-pointer transition-colors" title="Restore questions from a JSON backup file">
+                                <span class="text-sm">📤</span>
+                                <span>Restore Library JSON</span>
+                            </button>
+                        </div>
+                        <div class="border-t border-slate-100 dark:border-slate-700/80 my-1"></div>
+                        <div class="py-1">
+                            <button id="btn-logout" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center space-x-2 font-medium cursor-pointer transition-colors">
+                                <span class="text-sm">🚪</span>
+                                <span>Log Out</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hidden Restore File Input -->
+    <input type="file" id="restore-file-input" accept=".json" class="hidden">
+
+    <!-- Floating Modern Toast Notifications Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8 pb-24 md:pb-8">
+        <!-- Question Bank View -->
+        <div id="bank-view" class="space-y-8">
+        <!-- Upload & Extraction Section -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6 shadow-sm transition-colors duration-150">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <svg class="w-5 h-5 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <span>Upload Question Bank Files</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Upload Word (.docx) or PDF files. Smart sanitizer cleans footers, extracts Chapter/Lesson context, and lets you preview before saving.</p>
+                </div>
+            </div>
+
+            <form id="upload-form" class="space-y-4">
+                <!-- Dropzone -->
+                <div id="dropzone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-500 rounded-xl p-6 text-center cursor-pointer transition-colors bg-slate-50 dark:bg-slate-900/50 hover:bg-brand-50/30 dark:hover:bg-brand-950/20">
+                    <input type="file" id="file-input" multiple accept=".docx,.pdf" class="hidden">
+                    <div class="flex flex-col items-center justify-center space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Click to choose Word (.docx) or PDF files, or drag & drop them here</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">You can upload multiple files at once</p>
+                    </div>
+                </div>
+
+                <!-- Selected Files List -->
+                <div id="selected-files-list" class="hidden space-y-2">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Selected Files:</p>
+                    <div id="files-container" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Tags / Metadata (Optional) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+                    <div>
+                        <label for="upload-class" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Class Level (Optional)</label>
+                        <input type="text" id="upload-class" list="class-level-options" placeholder="e.g. Class 10, Class 12" class="w-full text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="upload-subject" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject (Optional)</label>
+                        <input type="text" id="upload-subject" placeholder="e.g. English, Science, Maths" class="w-full text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="upload-topic" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Chapter / Topic (Optional)</label>
+                        <input type="text" id="upload-topic" placeholder="Auto-detected from Lesson markers if blank" class="w-full text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                </div>
+                <datalist id="class-level-options">
+                    <option value="Class 9"></option>
+                    <option value="Class 10"></option>
+                    <option value="Class 11"></option>
+                    <option value="Class 12"></option>
+                </datalist>
+
+                <div class="flex justify-end pt-2">
+                    <button type="submit" id="upload-btn" disabled class="inline-flex items-center space-x-2 bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-not-allowed transition-all">
+                        <span>Extract & Preview Questions</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Upload Result Banner -->
+            <div id="upload-result-banner" class="hidden mt-4 p-4 rounded-xl border"></div>
+        </section>
+
+        <!-- Library Section -->
+        <section class="space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Question Library</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Browse, tag, review duplicates, auto-pick papers, or add questions to your Paper Cart.</p>
+                </div>
+
+                <!-- Productivity & Library Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="open-auto-pick-btn" type="button" class="text-xs font-bold bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm shadow-brand-500/20 active:scale-95 flex items-center space-x-1.5 cursor-pointer pressable">
+                        <span>⚡</span>
+                        <span>Auto-Pick Paper</span>
+                    </button>
+                    <button id="open-find-dups-btn" type="button" class="text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 transition-colors shadow-xs cursor-pointer flex items-center space-x-1 pressable">
+                        <span>🔍</span>
+                        <span>Find Duplicates</span>
+                    </button>
+                    <button id="open-curate-btn" type="button" class="admin-only text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 px-3 py-2 rounded-xl transition-colors shadow-xs cursor-pointer flex items-center space-x-1 pressable">
+                        <span>✨</span>
+                        <span>Smart Curate</span>
+                    </button>
+                    <button id="open-add-modal-btn" type="button" class="text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm shadow-brand-500/20 active:scale-95 flex items-center space-x-1.5 cursor-pointer pressable">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Add Question</span>
+                    </button>
+                    <button id="add-page-to-cart-btn" type="button" class="text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 transition-colors shadow-xs cursor-pointer text-center pressable">
+                        + Page to Cart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bulk Action Toolbar (Appears when 1 or more questions are selected) -->
+            <div id="bulk-action-bar" class="hidden fixed bottom-0 sm:bottom-6 left-0 right-0 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-4xl bg-slate-900/95 backdrop-blur-md text-white p-3 sm:p-3.5 px-4 sm:px-5 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-wrap items-center justify-between gap-2.5 z-40 border-t sm:border border-slate-800 transition-all pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div class="flex items-center space-x-2.5">
+                    <span id="bulk-selected-count" class="bg-brand-500 text-white font-bold text-xs px-2.5 py-1 rounded-lg shrink-0 tabular-nums">0 selected</span>
+                    <label class="flex items-center space-x-1.5 text-xs font-medium cursor-pointer text-slate-300 hover:text-white select-none">
+                        <input type="checkbox" id="select-all-page-cb" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 cursor-pointer">
+                        <span class="hidden xs:inline sm:inline">Select All</span>
+                    </label>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button id="bulk-add-cart-btn" type="button" class="inline-flex items-center space-x-1 text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-xl transition-all active:scale-95 cursor-pointer">
+                        <span>+ Cart</span>
+                    </button>
+                    <button id="bulk-tag-btn" type="button" class="inline-flex items-center space-x-1 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-2 rounded-xl transition-all active:scale-95 cursor-pointer" title="Bulk assign Class, Subject, Chapter, Type, Difficulty, or Marks">
+                        <span>🏷️ Bulk Tag</span>
+                    </button>
+                    <button id="bulk-approve-btn" type="button" class="inline-flex items-center space-x-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-2 rounded-xl transition-all active:scale-95 cursor-pointer" title="Clear Needs Review flag on selected questions">
+                        <span>✓ Approve</span>
+                    </button>
+                    <button id="bulk-merge-btn" type="button" class="inline-flex items-center space-x-1 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-2 rounded-xl transition-all active:scale-95 cursor-pointer" title="Merge 2 or more selected duplicate questions">
+                        <span>🔗 Merge</span>
+                    </button>
+                    <button id="bulk-docx-btn" type="button" class="inline-flex items-center space-x-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white px-2.5 py-2 rounded-xl border border-slate-700 transition-all active:scale-95 cursor-pointer" title="Download selected questions as Word">
+                        <span>📄 Word</span>
+                    </button>
+                    <button id="bulk-pdf-btn" type="button" class="inline-flex items-center space-x-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white px-2.5 py-2 rounded-xl border border-slate-700 transition-all active:scale-95 cursor-pointer" title="Download selected questions as PDF">
+                        <span>📕 PDF</span>
+                    </button>
+                    <button id="bulk-delete-btn" type="button" class="admin-only inline-flex items-center space-x-1 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl transition-all shadow-md shadow-rose-600/30 active:scale-95 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Delete</span>
+                    </button>
+                    <button id="clear-selection-btn" type="button" class="text-xs font-semibold text-slate-400 hover:text-white px-2 py-1 cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Library Stats Counter Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+                <div class="bg-white dark:bg-slate-800 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center space-x-3 transition-colors duration-150">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-lg shrink-0">
+                        📚
+                    </div>
+                    <div>
+                        <span class="text-slate-400 dark:text-slate-500 block text-[11px] sm:text-xs font-medium">Total Questions</span>
+                        <span id="stat-total" class="font-extrabold text-slate-900 dark:text-white text-base sm:text-lg tabular-nums">0</span>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center space-x-3 transition-colors duration-150">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg shrink-0">
+                        ✨
+                    </div>
+                    <div>
+                        <span class="text-slate-400 dark:text-slate-500 block text-[11px] sm:text-xs font-medium">Duplicates Merged</span>
+                        <span id="stat-merged" class="font-extrabold text-emerald-600 dark:text-emerald-400 text-base sm:text-lg tabular-nums">0</span>
+                    </div>
+                </div>
+                <button type="button" id="stat-needs-review-card" class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-800 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 hover:border-amber-400 dark:hover:border-amber-600 shadow-xs flex items-center space-x-3 transition-colors duration-150 text-left cursor-pointer" title="Click to filter questions flagged as Needs Review">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg shrink-0">
+                        ⚠️
+                    </div>
+                    <div>
+                        <span class="text-slate-400 dark:text-slate-500 block text-[11px] sm:text-xs font-medium">Needs Review</span>
+                        <span id="stat-needs-review" class="font-extrabold text-amber-600 dark:text-amber-400 text-base sm:text-lg tabular-nums">0</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Search & Filters Toolbar -->
+            <div class="bg-white dark:bg-slate-800 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3 transition-colors duration-150">
+                <!-- Search, Sort & Filters Toggle Row -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <input type="text" id="search-input" placeholder="Search questions, chapters, keywords..." class="w-full text-sm pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-full text-xs font-bold transition cursor-pointer" title="Clear search">✕</button>
+                    </div>
+
+                    <!-- Sort Selector -->
+                    <select id="sort-questions" aria-label="Sort questions" class="text-xs sm:text-sm px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shrink-0">
+                        <option value="recent">Sort: Recent</option>
+                        <option value="most_repeated">Sort: Most Repeated</option>
+                        <option value="least_repeated">Sort: Least Repeated</option>
+                        <option value="marks_desc">Sort: Marks High → Low</option>
+                        <option value="marks_asc">Sort: Marks Low → High</option>
+                    </select>
+
+                    <!-- Needs Review Quick Pill -->
+                    <button id="filter-needs-review-btn" type="button" class="shrink-0 inline-flex items-center space-x-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 hover:border-amber-400 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition-colors">
+                        <span>⚠️</span>
+                        <span class="hidden md:inline">Needs Review</span>
+                        <span id="needs-review-pill-count" class="bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                    </button>
+
+                    <!-- View Density Switcher (Comfortable vs Compact) -->
+                    <div class="inline-flex items-center p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 shrink-0 select-none">
+                        <button id="density-comfortable-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 transition-all cursor-pointer bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-300 shadow-xs border border-brand-200/60 dark:border-brand-800/60" title="Comfortable Card View">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                            <span class="hidden md:inline">Comfortable</span>
+                        </button>
+                        <button id="density-compact-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" title="Compact Scan Row View">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                            <span class="hidden md:inline">Compact</span>
+                        </button>
+                    </div>
+
+                    <!-- Filter Toggle Button (Mobile) -->
+                    <button id="toggle-filters-btn" class="sm:hidden shrink-0 inline-flex items-center space-x-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition-colors">
+                        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        <span>Filters</span>
+                        <span id="active-filters-badge" class="hidden bg-brand-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+                    </button>
+                </div>
+
+                <!-- Dropdowns Grid (Collapsible on Mobile, Grid on Desktop) -->
+                <div id="filters-container" class="hidden sm:grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 sm:pt-0 border-t border-slate-100 dark:border-slate-700 sm:border-0">
+                    <!-- Filter Class -->
+                    <div>
+                        <label class="block sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Class</label>
+                        <select id="filter-class" class="w-full text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="">All Classes</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Subject -->
+                    <div>
+                        <label class="block sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Subject</label>
+                        <select id="filter-subject" class="w-full text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="">All Subjects</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Topic -->
+                    <div>
+                        <label class="block sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Chapter / Topic</label>
+                        <select id="filter-topic" class="w-full text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="">All Chapters</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Question Type -->
+                    <div>
+                        <label class="block sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Question Type</label>
+                        <select id="filter-type" class="w-full text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="">All Types</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Difficulty -->
+                    <div>
+                        <label class="block sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Difficulty</label>
+                        <select id="filter-difficulty" class="w-full text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="">All Difficulties</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Source File -->
+                    <div>
+                        <label class="block sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Source Document</label>
+                        <select id="filter-source" class="w-full text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="">All Source Files</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Active Filters Status Bar -->
+                <div id="active-filters-bar" class="hidden flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/80 text-xs">
+                    <span class="text-slate-400 dark:text-slate-500 text-[11px] font-semibold">Active:</span>
+                    <div id="active-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
+                    <button id="reset-filters-btn" type="button" class="text-brand-600 dark:text-brand-400 font-bold hover:underline ml-auto text-xs cursor-pointer flex items-center space-x-1">
+                        <span>Reset All</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Questions List -->
+            <div id="questions-container" class="space-y-3">
+                <!-- Question Cards populated via JS -->
+            </div>
+
+            <!-- Pagination -->
+            <div id="pagination-container" class="flex items-center justify-between pt-4 pb-12">
+                <p id="pagination-info" class="text-xs text-slate-500 dark:text-slate-400">Showing 0 questions</p>
+                <div class="flex items-center space-x-2">
+                    <button id="prev-page-btn" disabled class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-400 dark:text-slate-500 cursor-not-allowed">Previous</button>
+                    <span id="page-indicator" class="text-xs font-semibold text-slate-700 dark:text-slate-200 px-2">1</span>
+                    <button id="next-page-btn" disabled class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-400 dark:text-slate-500 cursor-not-allowed">Next</button>
+                </div>
+            </div>
+        </section>
+        </div><!-- /#bank-view -->
+
+        <!-- Exams Studio View -->
+        <div id="exams-view" class="space-y-8 hidden">
+            <!-- 1. Exams Dashboard Subview -->
+            <div id="exams-dashboard-view" class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                            <span>📝</span>
+                            <span>Digital Exams Studio</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Create interactive online exams, share QR/links with students, and evaluate submissions.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="btn-refresh-exams" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer flex items-center space-x-1">
+                            <span>🔄</span>
+                            <span>Refresh</span>
+                        </button>
+                        <button id="btn-dashboard-create-exam" class="px-4 py-2 text-xs font-semibold rounded-xl bg-brand-600 hover:bg-brand-700 text-white transition shadow-sm shadow-brand-500/20 active:scale-95 cursor-pointer flex items-center space-x-1.5">
+                            <span>🚀</span>
+                            <span>Create Exam from Cart</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">Total Exams</p>
+                        <p id="stat-total-exams" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Active Exams</p>
+                        <p id="stat-active-exams" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">Submissions</p>
+                        <p id="stat-total-submissions" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-500">Pending Grading</p>
+                        <p id="stat-pending-grading" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Exams List Table / Cards -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-hidden shadow-xs">
+                    <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700/80 flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Created Exams</h3>
+                        <div class="flex items-center space-x-2">
+                            <select id="filter-exam-status" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active Only</option>
+                                <option value="closed">Closed Only</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="exams-table-container" class="overflow-x-auto">
+                        <!-- Populated by renderExamsList() -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Submissions & Grading Studio Subview -->
+            <div id="submissions-subview" class="space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3">
+                        <button id="btn-back-to-exams" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer text-slate-600 dark:text-slate-300 font-semibold text-xs flex items-center space-x-1" title="Back to Exams">
+                            <span>←</span>
+                            <span>Back to Exams</span>
+                        </button>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span id="sub-view-code-badge" class="px-2 py-0.5 text-xs font-mono font-bold bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 rounded-md border border-brand-200 dark:border-brand-800">CODE</span>
+                                <h2 id="sub-view-title" class="text-lg font-bold text-slate-900 dark:text-white">Exam Title</h2>
+                            </div>
+                            <p id="sub-view-meta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Subject • Total Marks: 50 • Duration: 60 min</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="file" id="emergency-file-input" accept=".squire,.json" class="hidden">
+                        <button id="btn-export-marksheet-csv" type="button" class="px-3 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer flex items-center space-x-1 shadow-xs" title="Export graded marksheet as CSV for Excel/Google Sheets">
+                            <span>📊</span>
+                            <span>Export Marksheet (CSV)</span>
+                        </button>
+                        <button id="btn-import-emergency-sub" class="px-3 py-2 text-xs font-semibold rounded-xl bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer flex items-center space-x-1 shadow-xs" title="Upload emergency student submission (.squire)">
+                            <span>📥</span>
+                            <span>Import Emergency (.squire)</span>
+                        </button>
+                        <button id="btn-refresh-submissions" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer flex items-center space-x-1">
+                            <span>🔄</span>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Class Performance Stats Strip -->
+                <div id="sub-class-stats-bar" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div class="bg-white dark:bg-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Submitted</span>
+                        <span id="sub-stat-total" class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">0</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Pending Review</span>
+                        <span id="sub-stat-pending" class="text-base font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">0</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Class Average</span>
+                        <span id="sub-stat-avg" class="text-base font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">—</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Highest Score</span>
+                        <span id="sub-stat-highest" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">—</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Pass Rate (≥40%)</span>
+                        <span id="sub-stat-pass" class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">—</span>
+                    </div>
+                </div>
+
+                <!-- Submissions Search & Status Filter Bar -->
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="relative flex-1">
+                        <input type="text" id="sub-search-input" placeholder="Search by student name, roll number, or section..." class="w-full text-xs sm:text-sm pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <div class="inline-flex items-center p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 shrink-0 select-none">
+                        <button type="button" data-sub-filter="all" class="sub-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-300 shadow-xs cursor-pointer">All</button>
+                        <button type="button" data-sub-filter="pending" class="sub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Pending</button>
+                        <button type="button" data-sub-filter="graded" class="sub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Graded</button>
+                    </div>
+                </div>
+
+                <!-- Submissions Table -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-hidden shadow-xs">
+                    <div id="submissions-table-container" class="overflow-x-auto">
+                        <!-- Populated by renderSubmissionsList() -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Cart Drawer Modal / Backdrop -->
+    <div id="cart-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden transition-opacity"></div>
+
+    <!-- Cart Drawer (Paper Builder) -->
+    <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] bg-white dark:bg-slate-900 z-50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out border-l border-slate-200 dark:border-slate-800">
+        <!-- Mobile Bottom Sheet Drag Handle -->
+        <div class="sm:hidden w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mt-2.5 mb-1 shrink-0"></div>
+
+        <!-- Drawer Header -->
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/80">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base">New Question Paper Cart</h3>
+                    <p id="cart-count-subtitle" class="text-xs text-slate-500 dark:text-slate-400">0 questions selected</p>
+                </div>
+            </div>
+            <button id="close-cart-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Optional Header & Page Style -->
+        <div class="p-4 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 space-y-2.5 max-h-[46vh] overflow-y-auto">
+            <div>
+                <label for="paper-title-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Exam / Paper Title</label>
+                <input type="text" id="paper-title-input" placeholder="e.g. Half Yearly Examination 2026" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+            </div>
+
+            <!-- Collapsible School Paper Header -->
+            <details id="cart-header-details" class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/50">
+                <summary class="flex items-center justify-between px-3 py-2 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <span class="flex items-center space-x-1.5">
+                        <span>🏫</span>
+                        <span>School Paper Header</span>
+                        <span class="text-[10px] font-normal text-slate-400">(The Squire's Way, Time, Instructions)</span>
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 details-chevron transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </summary>
+                <div class="px-3 pb-3 pt-1.5 space-y-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                    <label class="flex items-center space-x-2 text-[11px] font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="cart-show-header-cb" checked class="w-3.5 h-3.5 rounded text-brand-600 focus:ring-brand-500">
+                        <span>Include formatted School Paper Header in Word / PDF export</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">School / Institute Title</label>
+                            <input type="text" id="cart-header-institute" value="The Squire's Way" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Class &amp; Subject</label>
+                            <input type="text" id="cart-header-class-subject" placeholder="e.g. Class 10 — English" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Time Allowed</label>
+                            <input type="text" id="cart-header-time" placeholder="e.g. 3 Hours" value="3 Hours" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Max Marks (Auto-Summed)</label>
+                            <input type="number" step="0.5" min="0" id="cart-header-max-marks" placeholder="Auto" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 tabular-nums">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">General Instructions (Optional)</label>
+                        <textarea id="cart-header-instructions" rows="2" placeholder="e.g. All questions are compulsory. Marks are indicated against each question." class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"></textarea>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Page Style Selection: Normal vs Default Template -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
+                    <span>Page Style / Layout:</span>
+                    <span id="template-status-tag" class="text-[10px] bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-full">✓ Default Template Active</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                    <label id="style-default-btn" class="flex items-center justify-center space-x-1.5 py-1.5 px-3 rounded-lg text-xs font-bold cursor-pointer transition-all select-none bg-white dark:bg-slate-700 text-brand-700 dark:text-brand-300 shadow-xs border border-brand-200 dark:border-brand-800">
+                        <input type="radio" name="export-style" value="template" checked class="hidden">
+                        <span>✨ Default Page</span>
+                    </label>
+                    <label id="style-normal-btn" class="flex items-center justify-center space-x-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold cursor-pointer transition-all select-none text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        <input type="radio" name="export-style" value="normal" class="hidden">
+                        <span>📄 Normal</span>
+                    </label>
+                </div>
+                <p id="style-desc" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                    Uses your master printout layout: <strong>A4 size, 0.5" margins, double page border, and Times New Roman</strong>.
+                </p>
+            </div>
+
+            <!-- Cart Marks Summary & Section Divider Action -->
+            <div class="flex items-center justify-between pt-1">
+                <div class="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    Total Paper Marks: <span id="cart-total-marks" class="text-brand-600 dark:text-brand-400 tabular-nums">0</span>
+                </div>
+                <button id="add-cart-section-btn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200/70 dark:border-brand-800/70 hover:bg-brand-100 dark:hover:bg-brand-900/60 transition cursor-pointer">
+                    + Section Divider
+                </button>
+            </div>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+            <!-- Populated via JS -->
+        </div>
+
+        <!-- Drawer Footer / Actions -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 space-y-3">
+            <button id="btn-generate-exam" type="button" class="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md shadow-brand-500/25 active:scale-[0.98] cursor-pointer text-xs sm:text-sm">
+                <span>🚀</span>
+                <span>Generate Digital Exam</span>
+            </button>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span class="font-medium text-slate-700 dark:text-slate-300">Or Download Document:</span>
+                <button id="clear-cart-btn" class="text-rose-600 dark:text-rose-400 hover:text-rose-700 font-semibold hover:underline cursor-pointer">Clear Cart</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="export-docx-btn" class="w-full flex items-center justify-center space-x-1.5 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-brand-500/25 active:scale-[0.98] cursor-pointer text-xs sm:text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Word (.docx)</span>
+                </button>
+                <button id="export-pdf-btn" class="w-full flex items-center justify-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-rose-600/25 active:scale-[0.98] cursor-pointer text-xs sm:text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span>PDF (.pdf)</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Edit Question Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base">Edit Question</h3>
+                <button id="close-edit-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+            </div>
+            <input type="hidden" id="edit-id">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Question Text</label>
+                <textarea id="edit-text" rows="4" class="w-full text-sm p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Class Level</label>
+                    <input type="text" id="edit-class" list="class-level-options" placeholder="e.g. Class 10" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+                    <input type="text" id="edit-subject" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Chapter / Topic</label>
+                    <input type="text" id="edit-topic" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Question Type</label>
+                    <select id="edit-type" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <option value="">Unspecified</option>
+                        <option value="Short Answer">Short Answer</option>
+                        <option value="Long Answer">Long Answer</option>
+                        <option value="MCQ">MCQ</option>
+                        <option value="Extract / Reference">Extract / Reference</option>
+                        <option value="Writing / Composition">Writing / Composition</option>
+                        <option value="Grammar">Grammar</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Difficulty</label>
+                    <select id="edit-difficulty" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <option value="">Unspecified</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Default Marks</label>
+                    <input type="number" step="0.5" min="0.5" id="edit-marks" placeholder="e.g. 2, 5" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60">
+                <label class="flex items-center space-x-2 text-xs font-semibold text-amber-800 dark:text-amber-300 cursor-pointer">
+                    <input type="checkbox" id="edit-needs-review" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+                    <span>Flagged as Needs Review</span>
+                </label>
+                <span id="edit-review-reason" class="text-[11px] text-amber-700 dark:text-amber-400 truncate max-w-[230px]"></span>
+            </div>
+            <div id="edit-attribution-bar" class="hidden text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700/70 flex flex-wrap gap-x-4 gap-y-1"></div>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button id="cancel-edit-btn" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60">Cancel</button>
+                <button id="save-edit-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Question Manually Modal -->
+    <div id="add-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base">Add Question Manually</h3>
+                </div>
+                <button id="close-add-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Question Text <span class="text-rose-500">*</span></label>
+                <textarea id="add-q-text" rows="4" placeholder="Type or paste your question here..." class="w-full text-sm p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Class Level</label>
+                    <input type="text" id="add-q-class" list="class-level-options" placeholder="e.g. Class 10" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+                    <input type="text" id="add-q-subject" placeholder="e.g. English, Physics" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Chapter / Topic</label>
+                    <input type="text" id="add-q-topic" placeholder="e.g. A Letter to God" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Question Type</label>
+                    <select id="add-q-type" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <option value="">Auto-detect</option>
+                        <option value="Short Answer">Short Answer</option>
+                        <option value="Long Answer">Long Answer</option>
+                        <option value="MCQ">MCQ</option>
+                        <option value="Extract / Reference">Extract / Reference</option>
+                        <option value="Writing / Composition">Writing / Composition</option>
+                        <option value="Grammar">Grammar</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Difficulty</label>
+                    <select id="add-q-difficulty" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <option value="">Auto-detect</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Default Marks</label>
+                    <input type="number" step="0.5" min="0.5" id="add-q-marks" placeholder="Auto" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Source / Note (Optional)</label>
+                <input type="text" id="add-q-source" placeholder="e.g. Textbook Chapter 3, Class Notes" value="Manual Entry" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+            </div>
+            <!-- Alert message area in modal -->
+            <div id="add-modal-msg" class="hidden text-xs p-3 rounded-xl"></div>
+            <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button id="cancel-add-btn" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60 cursor-pointer">Cancel</button>
+                <button id="save-add-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm flex items-center space-x-1.5 cursor-pointer">
+                    <span>Save to Library</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Modal (Admin Only) -->
+    <div id="user-mgmt-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-4xl w-full p-6 space-y-5 animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-base">
+                        👥
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-base">User & Role Management</h3>
+                        <p class="text-xs text-slate-400 dark:text-slate-400">Create, edit, suspend, reset passwords, and manage active teacher sessions</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button type="button" id="btn-users-open-audit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 cursor-pointer">📜 View Audit Log</button>
+                    <button id="close-user-mgmt-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <!-- Create New User Form -->
+            <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700 space-y-3">
+                <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Add New User</h4>
+                <form id="create-user-form" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Username <span class="text-rose-500">*</span></label>
+                            <input type="text" id="new-user-username" placeholder="e.g. jsmith" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Display Name <span class="text-rose-500">*</span></label>
+                            <input type="text" id="new-user-displayname" placeholder="e.g. John Smith" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password <span class="text-rose-500">*</span></label>
+                            <input type="password" id="new-user-password" placeholder="Min 4 characters" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" required minlength="4">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Role <span class="text-rose-500">*</span></label>
+                            <select id="new-user-role" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                                <option value="teacher">Teacher (Can search, build cart, export & edit)</option>
+                                <option value="admin">Administrator (Full control)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="create-user-msg" class="hidden text-xs p-2.5 rounded-lg"></div>
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" id="btn-submit-create-user" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer">
+                            + Create Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Existing Users List -->
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Registered Accounts</h4>
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                    <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-900/80 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-3">User</th>
+                                <th class="p-3">Role</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3">Sessions & Last Active</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-mgmt-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="change-password-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 animate-in fade-in zoom-in duration-150 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">🔑</span>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base">Change Password</h3>
+                </div>
+                <button id="close-change-pwd-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+            </div>
+            <form id="change-pwd-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Current Password</label>
+                    <input type="password" id="old-pwd-input" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">New Password</label>
+                    <input type="password" id="new-pwd-input" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" required minlength="4">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Confirm New Password</label>
+                    <input type="password" id="confirm-new-pwd-input" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" required minlength="4">
+                </div>
+                <div id="change-pwd-msg" class="hidden text-xs p-2.5 rounded-lg"></div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" id="cancel-change-pwd-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60 cursor-pointer">Cancel</button>
+                    <button type="submit" id="btn-save-change-pwd" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm cursor-pointer">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Exam Setup Modal -->
+    <div id="exam-setup-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/80 pb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">🚀</span>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Configure Digital Exam</h3>
+                </div>
+                <button type="button" id="close-exam-setup-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 text-lg leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <form id="exam-setup-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Exam Title *</label>
+                        <input type="text" id="setup-exam-title" required placeholder="e.g. Grade 10 English Literature Midterm" class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">School / Header Title</label>
+                        <input type="text" id="setup-exam-institute" value="The Squire's Way" placeholder="The Squire's Way" class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Class Level</label>
+                        <input type="text" id="setup-exam-class" list="class-level-options" placeholder="e.g. Class 10" class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject</label>
+                        <input type="text" id="setup-exam-subject" placeholder="e.g. English Literature" class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Duration (Minutes) *</label>
+                        <input type="number" id="setup-exam-duration" min="5" max="360" value="60" required class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Scheduled Deadline (Date & Time) *</label>
+                        <input type="datetime-local" id="setup-exam-deadline" required class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Instructions for Students</label>
+                        <textarea id="setup-exam-instructions" rows="2.5" class="w-full text-xs px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 leading-relaxed" placeholder="1. Answer all questions.&#10;2. You can type answers or upload clear photos of your handwritten sheets.&#10;3. Click Submit before the countdown timer hits 00:00."></textarea>
+                    </div>
+                </div>
+
+                <!-- Marks Allocation -->
+                <div class="border border-slate-200 dark:border-slate-700/80 rounded-xl p-3.5 bg-slate-50 dark:bg-slate-900/40 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide">Marks Allocation</span>
+                        <span class="text-xs font-extrabold text-brand-600 dark:text-brand-400">Total Marks: <span id="setup-total-marks-label">0</span> pts</span>
+                    </div>
+                    <div class="flex items-center space-x-4 text-xs">
+                        <label class="inline-flex items-center space-x-1.5 cursor-pointer">
+                            <input type="radio" name="marks-mode" value="equal" id="marks-mode-equal" checked class="text-brand-600 focus:ring-brand-500">
+                            <span>Equal marks per question</span>
+                        </label>
+                        <label class="inline-flex items-center space-x-1.5 cursor-pointer">
+                            <input type="radio" name="marks-mode" value="custom" id="marks-mode-custom" class="text-brand-600 focus:ring-brand-500">
+                            <span>Custom marks per question</span>
+                        </label>
+                    </div>
+                    <div id="equal-marks-container" class="flex items-center space-x-2 pt-1">
+                        <label class="text-xs text-slate-600 dark:text-slate-400">Marks per question:</label>
+                        <input type="number" id="setup-equal-marks-val" min="0.5" step="0.5" value="5" class="w-20 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-bold text-center">
+                    </div>
+                    <div id="custom-marks-container" class="hidden space-y-2 pt-1 max-h-48 overflow-y-auto">
+                        <!-- Populated with question cards & marks inputs -->
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700/80">
+                    <button type="button" id="cancel-exam-setup-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer">Cancel</button>
+                    <button type="submit" id="btn-publish-exam-submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white shadow-md shadow-brand-500/20 active:scale-95 cursor-pointer flex items-center space-x-1.5">
+                        <span>Publish Exam 🚀</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Exam Success Popup Modal -->
+    <div id="exam-success-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-slate-700 text-center space-y-5 animate-in fade-in zoom-in duration-200">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl shadow-xs">
+                ✓
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">Digital Exam Published!</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Students can now join the exam room via the link or QR code.</p>
+            </div>
+
+            <!-- Exam Code Badge -->
+            <div class="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Exam Code</p>
+                <p id="success-exam-code" class="text-2xl font-mono font-extrabold text-brand-600 dark:text-brand-400 tracking-wider mt-0.5">ENG-2026-X9A</p>
+            </div>
+
+            <!-- Full Link & Copy -->
+            <div class="space-y-1.5 text-left">
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Exam Room URL</label>
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="success-exam-url" readonly class="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono text-slate-800 dark:text-slate-200 select-all">
+                    <button type="button" id="btn-copy-exam-link" class="px-3.5 py-2.5 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 text-white transition active:scale-95 cursor-pointer shrink-0 flex items-center space-x-1">
+                        <span id="copy-btn-icon">📋</span>
+                        <span id="copy-btn-text">Copy</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vector QR Code -->
+            <div class="space-y-2">
+                <div id="success-qr-container" class="w-48 h-48 mx-auto p-2 bg-white rounded-2xl border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden">
+                    <!-- SVG QR code inserted here -->
+                </div>
+                <div class="flex items-center justify-center space-x-3">
+                    <button type="button" id="btn-download-qr" class="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 cursor-pointer">
+                        <span>⬇ Download QR</span>
+                    </button>
+                    <span class="text-slate-300 dark:text-slate-700">•</span>
+                    <a id="btn-whatsapp-share" href="#" target="_blank" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 flex items-center space-x-1">
+                        <span>💬 Share via WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-center space-x-3 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <a id="btn-open-exam-room" href="#" target="_blank" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                    Open Student View ↗
+                </a>
+                <button type="button" id="btn-success-to-dashboard" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 transition cursor-pointer">
+                    View in Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submissions & Grading Studio Modal -->
+    <div id="grading-workspace-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-4xl w-full h-[92vh] shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div>
+                    <div class="flex items-center flex-wrap gap-2">
+                        <span id="grade-student-name" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Student Name</span>
+                        <span id="grade-roll-badge" class="px-2 py-0.5 text-xs font-mono font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-md">ROLL-001</span>
+                        <span id="grade-section-badge" class="px-2 py-0.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-md">Section A</span>
+                    </div>
+                    <p id="grade-exam-meta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Exam Title • Submitted at ... • Time taken: 45m</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <!-- Prev / Next Navigation -->
+                    <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-xs">
+                        <button type="button" id="btn-grade-prev" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 cursor-pointer" title="Previous student">← Prev</button>
+                        <span id="grade-position-badge" class="px-2.5 py-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 border-x border-slate-200 dark:border-slate-700 tabular-nums">1 / 1</span>
+                        <button type="button" id="btn-grade-next" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 cursor-pointer" title="Next student">Next →</button>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Score</span>
+                        <span class="text-base sm:text-lg font-mono font-extrabold text-brand-600 dark:text-brand-400 tabular-nums"><span id="live-awarded-score">0</span> / <span id="grade-max-score">50</span></span>
+                    </div>
+                    <button type="button" id="close-grading-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 text-xl leading-none cursor-pointer">&times;</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Questions Review Body -->
+            <div id="grading-questions-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                <!-- Dynamically populated per-question cards with typed answers, zoomable images, marks input, feedback -->
+            </div>
+
+            <!-- Footer: Overall Feedback & Publish Button -->
+            <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 shrink-0 space-y-3">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Overall Teacher Feedback for Student</label>
+                        <div class="flex flex-wrap items-center gap-1" id="overall-feedback-chips">
+                            <button type="button" data-chip="Excellent work! Clear and well-structured answers." class="grade-overall-chip px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 cursor-pointer">+ Excellent</button>
+                            <button type="button" data-chip="Good effort! Review key points to score even higher." class="grade-overall-chip px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 hover:bg-blue-200 cursor-pointer">+ Good effort</button>
+                            <button type="button" data-chip="Needs more detail and clearer handwriting." class="grade-overall-chip px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-200 cursor-pointer">+ Needs detail</button>
+                        </div>
+                    </div>
+                    <input type="text" id="grade-overall-feedback" placeholder="e.g. Excellent dramatic analysis, keep an eye on spelling in question 3." class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="grading-save-indicator" class="text-xs text-slate-400">All marks calculated live</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-cancel-grading" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Cancel</button>
+                        <button type="button" id="btn-publish-evaluation" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95 cursor-pointer flex items-center space-x-1">
+                            <span>Publish &amp; Close</span>
+                        </button>
+                        <button type="button" id="btn-publish-and-next" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white shadow-md shadow-brand-500/20 active:scale-95 cursor-pointer flex items-center space-x-1.5">
+                            <span>Publish &amp; Next Pending →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Answer Sheet Zoom / Lightbox Modal -->
+    <div id="photo-zoom-modal" class="fixed inset-0 bg-slate-955/90 bg-slate-950/90 backdrop-blur-md z-[60] hidden flex flex-col p-3 sm:p-6">
+        <div class="flex items-center justify-between text-white pb-3 shrink-0">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-bold" id="photo-zoom-title">Handwritten Answer Sheet</span>
+                <span class="text-xs text-slate-400" id="photo-zoom-subtitle"></span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button type="button" id="btn-photo-zoom-in" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer" title="Zoom In (+)">➕</button>
+                <button type="button" id="btn-photo-zoom-out" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer" title="Zoom Out (-)">➖</button>
+                <button type="button" id="btn-photo-rotate" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer" title="Rotate 90°">🔄 90°</button>
+                <button type="button" id="btn-photo-reset" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium cursor-pointer">Reset</button>
+                <button type="button" id="close-photo-zoom-modal" class="p-2 text-2xl leading-none text-slate-400 hover:text-white cursor-pointer ml-3">&times;</button>
+            </div>
+        </div>
+        <div class="flex-1 overflow-auto flex items-center justify-center p-2 select-none" id="photo-zoom-viewport">
+            <img id="photo-zoom-img" src="" alt="Student Answer Sheet" class="max-w-none transition-transform duration-150 origin-center cursor-grab active:cursor-grabbing rounded-lg shadow-2xl">
+        </div>
+    </div>
+
+    <!-- Dashboard QR Code Modal -->
+    <div id="exam-qr-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in duration-150">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2">
+                <h4 id="dash-qr-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Exam QR Code</h4>
+                <button type="button" id="close-exam-qr-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 text-lg leading-none cursor-pointer">&times;</button>
+            </div>
+            <p id="dash-qr-code" class="text-lg font-mono font-bold text-brand-600 dark:text-brand-400">ENG-2026-X9A</p>
+            <div id="dash-qr-container" class="w-52 h-52 mx-auto p-2 bg-white rounded-2xl border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden">
+                <!-- SVG inserted -->
+            </div>
+            <div class="flex items-center justify-center space-x-2 pt-2">
+                <button type="button" id="btn-download-dash-qr" class="px-4 py-2 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 text-white transition cursor-pointer">
+                    ⬇ Download SVG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Pre-Import Preview Modal (Review & Tag Before Saving) -->
+    <div id="import-preview-modal" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-5xl w-full max-h-[92vh] shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="import-preview-title" class="font-bold text-slate-900 dark:text-white text-base sm:text-lg flex items-center space-x-2">
+                        <span>🔍</span>
+                        <span>Review &amp; Tag Before Saving</span>
+                    </h3>
+                    <p id="import-preview-summary" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 extracted questions ready to inspect</p>
+                </div>
+                <button type="button" id="close-import-preview-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <!-- Batch Override Bar -->
+            <div class="px-4 sm:px-5 py-3 bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700/80 flex flex-wrap items-center gap-2 shrink-0">
+                <label class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer mr-2">
+                    <input type="checkbox" id="import-preview-select-all" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
+                    <span>Include All</span>
+                </label>
+                <input type="text" id="import-batch-class" list="class-level-options" placeholder="Apply Class to all..." class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-32">
+                <input type="text" id="import-batch-subject" placeholder="Apply Subject..." class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-36">
+                <input type="text" id="import-batch-topic" placeholder="Apply Chapter..." class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-40">
+                <button type="button" id="btn-apply-import-batch" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 cursor-pointer">Apply to Included</button>
+            </div>
+
+            <!-- Scrollable Extracted Questions List -->
+            <div id="import-preview-list" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/30">
+                <!-- Populated via JS -->
+            </div>
+
+            <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span id="import-preview-included-count" class="text-xs font-semibold text-slate-600 dark:text-slate-300">0 selected for import</span>
+                <div class="flex items-center space-x-2">
+                    <button type="button" id="cancel-import-preview-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Cancel</button>
+                    <button type="button" id="confirm-import-preview-btn" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white shadow-md shadow-brand-500/20 cursor-pointer">1-Click Confirm Import ✓</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Bulk Tag & Edit Modal -->
+    <div id="bulk-tag-modal" role="dialog" aria-modal="true" aria-labelledby="bulk-tag-title" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div>
+                    <h3 id="bulk-tag-title" class="font-bold text-slate-900 dark:text-white text-base">🏷️ Bulk Tag &amp; Edit Questions</h3>
+                    <p id="bulk-tag-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Leave any field blank to keep existing values unchanged.</p>
+                </div>
+                <button type="button" id="close-bulk-tag-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">&times;</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Class Level</label>
+                    <input type="text" id="bulk-tag-class" list="class-level-options" placeholder="Keep unchanged" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+                    <input type="text" id="bulk-tag-subject" placeholder="Keep unchanged" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Chapter / Topic</label>
+                    <input type="text" id="bulk-tag-topic" placeholder="Keep unchanged" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Question Type</label>
+                    <select id="bulk-tag-type" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        <option value="">Keep unchanged</option>
+                        <option value="Short Answer">Short Answer</option>
+                        <option value="Long Answer">Long Answer</option>
+                        <option value="MCQ">MCQ</option>
+                        <option value="Extract / Reference">Extract / Reference</option>
+                        <option value="Writing / Composition">Writing / Composition</option>
+                        <option value="Grammar">Grammar</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Difficulty</label>
+                    <select id="bulk-tag-difficulty" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        <option value="">Keep unchanged</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Default Marks</label>
+                    <input type="number" step="0.5" min="0.5" id="bulk-tag-marks" placeholder="Keep unchanged" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Review Status</label>
+                    <select id="bulk-tag-review" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        <option value="">Keep unchanged</option>
+                        <option value="approve">✓ Mark Approved (Clear Needs Review)</option>
+                        <option value="flag">⚠️ Flag Needs Review</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button type="button" id="cancel-bulk-tag-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Cancel</button>
+                <button type="button" id="save-bulk-tag-btn" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer">Apply Tags</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Merge & Near-Duplicate Reviewer Modal -->
+    <div id="merge-duplicates-modal" role="dialog" aria-modal="true" aria-labelledby="merge-dups-title" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-4xl w-full max-h-[90vh] shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="merge-dups-title" class="font-bold text-slate-900 dark:text-white text-base sm:text-lg">🔗 Merge &amp; Deduplicate Questions</h3>
+                    <p id="merge-dups-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Combine near-duplicate questions cleanly while summing repeat frequencies.</p>
+                </div>
+                <button type="button" id="close-merge-dups-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div id="merge-dups-body" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                <!-- Dynamically populated for either Manual Selected Merge or Auto Near-Duplicate Clusters -->
+            </div>
+            <div class="p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 flex justify-end shrink-0">
+                <button type="button" id="close-merge-dups-footer" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 1-Click Auto-Pick Paper Builder Modal -->
+    <div id="auto-pick-modal" role="dialog" aria-modal="true" aria-labelledby="auto-pick-title" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div>
+                    <h3 id="auto-pick-title" class="font-bold text-slate-900 dark:text-white text-base">⚡ 1-Click Auto-Pick Paper Builder</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Automatically curate balanced questions straight into your Paper Cart.</p>
+                </div>
+                <button type="button" id="close-auto-pick-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">&times;</button>
+            </div>
+            <form id="auto-pick-form" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Class Level</label>
+                        <select id="auto-pick-class" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                            <option value="">Any Class</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+                        <select id="auto-pick-subject" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                            <option value="">Any Subject</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Chapter / Topic (Optional)</label>
+                        <select id="auto-pick-topic" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                            <option value="">Any Chapter (Spread across chapters)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Question Type</label>
+                        <select id="auto-pick-type" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                            <option value="">Any Type</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Difficulty</label>
+                        <select id="auto-pick-difficulty" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                            <option value="">Any Difficulty</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Number of Questions</label>
+                        <input type="number" id="auto-pick-count" min="1" max="100" value="10" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Target Marks (Optional)</label>
+                        <input type="number" step="0.5" min="1" id="auto-pick-target-marks" placeholder="e.g. 50 or 80" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                    </div>
+                </div>
+                <div class="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" id="auto-pick-most-repeated" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
+                        <span>Prioritize <strong>Most Repeated / High-Yield</strong> exam questions</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" id="auto-pick-spread-topics" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
+                        <span>Spread picks evenly across different chapters (round-robin)</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" id="auto-pick-exclude-review" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
+                        <span>Exclude questions flagged as <strong>Needs Review</strong></span>
+                    </label>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" id="cancel-auto-pick-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Cancel</button>
+                    <button type="submit" id="submit-auto-pick-btn" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white shadow-md shadow-brand-500/20 cursor-pointer">⚡ Auto-Pick &amp; Open Cart</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Admin Smart Curation Modal -->
+    <div id="curate-modal" role="dialog" aria-modal="true" aria-labelledby="curate-modal-title" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div>
+                    <h3 id="curate-modal-title" class="font-bold text-slate-900 dark:text-white text-base">✨ Smart Library Curation (Admin Only)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Removes pure dividers, strips footers/OR noise, infers Class/Chapter/Type/Marks, merges duplicates &amp; creates a JSON backup first.</p>
+                </div>
+                <button type="button" id="close-curate-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">&times;</button>
+            </div>
+            <div id="curate-preview-body" class="space-y-3 text-xs">
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 text-slate-500 text-center">Click "Run Dry-Run Preview" to analyze your current database safely.</div>
+            </div>
+            <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button type="button" id="cancel-curate-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Close</button>
+                <button type="button" id="btn-curate-preview" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">🔍 Run Dry-Run Preview</button>
+                <button type="button" id="btn-curate-apply" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm cursor-pointer">✨ Backup &amp; Apply Curation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Extend Exam Deadline Modal -->
+    <div id="extend-deadline-modal" role="dialog" aria-modal="true" aria-labelledby="extend-deadline-title" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div>
+                    <h3 id="extend-deadline-title" class="font-bold text-slate-900 dark:text-white text-base">⏱️ Extend Exam Deadline</h3>
+                    <p id="extend-deadline-exam-name" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-xs"></p>
+                </div>
+                <button type="button" id="close-extend-deadline-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">&times;</button>
+            </div>
+            <form id="extend-deadline-form" class="space-y-3.5">
+                <input type="hidden" id="extend-deadline-exam-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">New Scheduled Deadline *</label>
+                    <input type="datetime-local" id="extend-deadline-input" required class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" data-add-hours="1" class="quick-extend-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900/50 text-slate-700 dark:text-slate-200 cursor-pointer">+1 Hour</button>
+                        <button type="button" data-add-hours="24" class="quick-extend-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900/50 text-slate-700 dark:text-slate-200 cursor-pointer">+1 Day</button>
+                        <button type="button" data-add-hours="72" class="quick-extend-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900/50 text-slate-700 dark:text-slate-200 cursor-pointer">+3 Days</button>
+                        <button type="button" data-add-hours="168" class="quick-extend-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900/50 text-slate-700 dark:text-slate-200 cursor-pointer">+7 Days</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Duration (Minutes, Optional)</label>
+                    <input type="number" id="extend-duration-input" min="5" max="360" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                </div>
+                <label class="flex items-center space-x-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="extend-reopen-cb" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
+                    <span>Automatically re-open exam if currently Closed</span>
+                </label>
+                    <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" id="cancel-extend-deadline-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm cursor-pointer">Save New Deadline</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin: Edit User Account Modal -->
+    <div id="edit-user-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <div>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base">✏️ Edit Account</h3>
+                    <p id="edit-user-subtitle" class="text-xs text-slate-400">@username</p>
+                </div>
+                <button type="button" id="close-edit-user-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+            </div>
+            <form id="edit-user-form" class="space-y-3">
+                <input type="hidden" id="edit-user-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Display Name *</label>
+                    <input type="text" id="edit-user-displayname" required class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Role *</label>
+                    <select id="edit-user-role" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <option value="teacher">Teacher (Search, upload, tag, cart, exams & grading)</option>
+                        <option value="admin">Administrator (Full control including delete, curate & users)</option>
+                    </select>
+                </div>
+                <div id="edit-user-msg" class="hidden text-xs p-2.5 rounded-lg"></div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" id="cancel-edit-user-btn" class="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm cursor-pointer">Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin: Masked Reset User Password Modal -->
+    <div id="reset-user-pwd-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <div>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base">🔐 Reset Account Password</h3>
+                    <p id="reset-user-pwd-subtitle" class="text-xs text-slate-400">@username</p>
+                </div>
+                <button type="button" id="close-reset-user-pwd-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+            </div>
+            <form id="reset-user-pwd-form" class="space-y-3">
+                <input type="hidden" id="reset-pwd-user-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">New Password (min 4 chars) *</label>
+                    <div class="relative">
+                        <input type="password" id="reset-pwd-new-input" required minlength="4" class="w-full text-xs px-3 py-2 pr-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <button type="button" id="btn-toggle-reset-pwd" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer" title="Show/Hide Password">👁️</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Confirm New Password *</label>
+                    <input type="password" id="reset-pwd-confirm-input" required minlength="4" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                </div>
+                <p class="text-[11px] text-amber-700 dark:text-amber-400">Resetting immediately signs out any active sessions for this user.</p>
+                <div id="reset-pwd-msg" class="hidden text-xs p-2.5 rounded-lg"></div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" id="cancel-reset-user-pwd-btn" class="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm cursor-pointer">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin: Comprehensive Audit & Activity Log Modal -->
+    <div id="audit-log-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-5xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] flex flex-col border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 shrink-0">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center text-base">📜</div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-base">Audit & Activity Log</h3>
+                        <p class="text-xs text-slate-400 dark:text-slate-400">Track question edits, approvals, deletions (with 1-click restore), exam & account events</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button type="button" id="btn-export-audit-csv" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 cursor-pointer">📥 Export CSV</button>
+                    <button type="button" id="close-audit-log-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer px-1">✕</button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 shrink-0">
+                <div class="sm:col-span-5">
+                    <input type="text" id="audit-search-input" placeholder="Search summary, @username, action..." class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                </div>
+                <div class="sm:col-span-3">
+                    <select id="audit-category-filter" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        <option value="">All Categories</option>
+                        <option value="question">📚 Questions & Library</option>
+                        <option value="exam">📝 Exams & Grading</option>
+                        <option value="account">👥 Accounts & Auth</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-3">
+                    <select id="audit-user-filter" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        <option value="">All Users</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-1 flex">
+                    <button type="button" id="btn-refresh-audit-logs" class="w-full px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 cursor-pointer" title="Refresh logs">🔄</button>
+                </div>
+            </div>
+
+            <!-- Feed Container -->
+            <div id="audit-logs-container" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <div class="text-center text-slate-400 text-xs py-8">Loading audit history...</div>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                <span id="audit-pagination-info">0 events</span>
+                <div class="flex items-center space-x-2">
+                    <button type="button" id="audit-prev-btn" class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer">Prev</button>
+                    <span id="audit-page-indicator" class="font-semibold">1 / 1</span>
+                    <button type="button" id="audit-next-btn" class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login & Authentication Lock Overlay -->
+    <div id="auth-lock-overlay" class="fixed inset-0 bg-slate-900/80 dark:bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-100 dark:border-slate-700 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
+            <div class="w-20 h-20 mx-auto mb-2 flex items-center justify-center">
+                <img src="/static/img/logo-icon.png?v=3.1.0" alt="Squire Way Crest" class="w-full h-full object-contain drop-shadow-sm select-none" />
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-0.5 tracking-tight">Squire Way</h2>
+            <p class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-widest mb-1.5">Question Bank</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Sign in to access your question library and build test papers.</p>
+            
+            <form id="auth-form" class="space-y-3.5 text-left">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Username</label>
+                    <input type="text" id="auth-username-input" placeholder="e.g. admin or teacher" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none" required autofocus autocomplete="username" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="auth-password-input" placeholder="Enter password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none pr-10" required autocomplete="current-password" />
+                        <button type="button" id="btn-toggle-login-pwd" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 text-sm cursor-pointer" title="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="auth-lockout-banner" class="hidden text-xs bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 p-2.5 rounded-xl font-medium"></div>
+                <div id="auth-error-msg" class="text-xs text-rose-600 dark:text-rose-400 hidden font-medium"></div>
+                
+                <button type="submit" id="btn-auth-unlock" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-all shadow-md shadow-brand-500/25 active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5 mt-2">
+                    <span id="auth-btn-text">Sign In</span>
+                    <span id="auth-btn-spinner" class="hidden animate-spin">⏳</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Frosted Glass Mobile Bottom Navigation Dock (md:hidden) -->
+    <nav id="mobile-bottom-dock" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-slate-900/90 border-t border-slate-200/80 dark:border-slate-800 safe-bottom transition-transform duration-200 shadow-lg">
+        <div class="grid grid-cols-4 h-14 items-center px-2">
+            <!-- 1. Question Bank -->
+            <button type="button" id="mob-nav-bank" class="flex flex-col items-center justify-center py-1 text-brand-600 dark:text-brand-400 pressable cursor-pointer">
+                <span class="text-lg">📚</span>
+                <span class="text-[10px] font-bold mt-0.5">Library</span>
+            </button>
+
+            <!-- 2. Cart -->
+            <button type="button" id="mob-nav-cart" class="relative flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white pressable cursor-pointer">
+                <span class="text-lg relative">
+                    🛒
+                    <span id="mob-cart-badge" class="hidden absolute -top-1.5 -right-2.5 bg-brand-600 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">0</span>
+                </span>
+                <span class="text-[10px] font-semibold mt-0.5">Cart</span>
+            </button>
+
+            <!-- 3. Exams -->
+            <button type="button" id="mob-nav-exams" class="relative flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white pressable cursor-pointer">
+                <span class="text-lg relative">
+                    📝
+                    <span id="mob-exams-badge" class="hidden absolute -top-1 -right-2 bg-amber-500 text-white text-[8px] font-bold px-1 rounded-full"></span>
+                </span>
+                <span class="text-[10px] font-semibold mt-0.5">Exams</span>
+            </button>
+
+            <!-- 4. Profile / Settings -->
+            <button type="button" id="mob-nav-profile" class="flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white pressable cursor-pointer">
+                <span class="text-lg">👤</span>
+                <span id="mob-nav-profile-label" class="text-[10px] font-semibold mt-0.5">Account</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Application Scripts (Zero-Build Ordered Modules) -->
+    <script defer src="/static/js/core.js?v=3.9.0"></script>
+    <script defer src="/static/js/admin.js?v=3.9.0"></script>
+    <script defer src="/static/js/library.js?v=3.9.0"></script>
+    <script defer src="/static/js/cart.js?v=3.9.0"></script>
+    <script defer src="/static/js/exams.js?v=3.9.0"></script>
+    <script defer src="/static/app.js?v=3.9.0"></script>
+</body>
+</html>
